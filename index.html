@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My T4 AI App</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+    textarea { height: 100px; }
+    button { padding: 10px 20px; cursor: pointer; }
+    #output { margin-top: 20px; white-space: pre-wrap; background: #f4f4f4; padding: 15px; }
+  </style>
+</head>
+<body>
+  <h2>AI Demo</h2>
+  <input type="password" id="apiKey" placeholder="Enter access password..." />
+  <textarea id="prompt" placeholder="Enter your prompt..."></textarea>
+  <button onclick="runAI()">Generate</button>
+  <div id="output">Response will appear here...</div>
+
+  <script>
+    const API_URL = "YOUR_NGROK_URL_HERE"; // No trailing slash
+
+    async function runAI() {
+      const apiKey = document.getElementById("apiKey").value;
+      const prompt = document.getElementById("prompt").value;
+      const outputDiv = document.getElementById("output");
+      outputDiv.innerText = "Running on T4 GPU...";
+
+      try {
+        const res = await fetch(`${API_URL}/predict`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true",
+            "x-api-key": apiKey
+          },
+          body: JSON.stringify({ prompt: prompt })
+        });
+
+        if (res.status === 401) {
+          outputDiv.innerText = "Access Denied: Wrong password.";
+          return;
+        }
+
+        const data = await res.json();
+        outputDiv.innerText = data.response;
+      } catch (err) {
+        outputDiv.innerText = "Error: Colab server may be offline.";
+      }
+    }
+  </script>
+</body>
+</html>
